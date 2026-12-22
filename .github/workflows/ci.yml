@@ -1,0 +1,24 @@
+name: CI
+
+# GitHub's own machines only: pull requests must never reach the runner at home.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main, develop]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # package-lock.json is out of date, so "npm ci" fails; the Dockerfile uses "npm install" too.
+      - run: npm install
+      - run: npx vite build
